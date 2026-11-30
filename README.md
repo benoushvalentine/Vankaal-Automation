@@ -2,11 +2,17 @@
 
 Set `GEMINI_API_KEY` in the ignored, server-only `.env` and restart the API. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`. No client-side key is used. Gemini generates fictional customer replies, extracts source-backed preferences from incoming text, and writes contextual retailer follow-ups. WhatsApp delivery remains simulated. Approving a follow-up or sending a manual retailer reply triggers the next automatic customer turn. Every AI retailer reply still needs human approval. The dashboard labels Gemini mode; API failures visibly fall back to the existing rule-based demo. Tests explicitly force mock mode and never spend API credits. No external model receives other customers' data; only the active customer's recent history and matching catalogue products are sent.
 
-# Factori · Commerce Intelligence
+# Vankaal E-Commerce
 
-A local full-stack interview demo of a retailer's personal sales assistant. React and TypeScript provide the workspace; an Express API runs recommendation, campaign and conversation workflows; Prisma persists records in SQLite.
+Vankaal E-Commerce's customer engagement workspace for **https://vankaal.com**. React and TypeScript provide the workspace; an Express API runs recommendation, campaign and conversation workflows; Prisma persists records in SQLite.
 
 **WhatsApp delivery and customer participants are simulated.** With a configured Gemini key, the active customer’s recent conversation and eligible products are sent to Google for natural replies and source-backed memory extraction. Without a key, deterministic rules and templates keep the demo usable. Product links use the reserved `catalogue.example` domain and are illustrative. All contacts, products, consent records and purchases are fictional.
+
+## Branding and domain
+
+The workspace, store identity and favicon use Vankaal E-Commerce. The API accepts `https://vankaal.com` and `https://www.vankaal.com`, plus configured deployment origins. `PUBLIC_ORIGIN` defaults to the primary domain in the deployment configuration. Connecting the domain still requires DNS and hosting configuration.
+
+For an existing database, run `npx prisma migrate deploy` to update the store name without resetting customer data. Keep your existing `DATABASE_URL` when upgrading a deployment; the new Docker default uses `/app/data/vankaal.db`.
 
 ## Run
 
@@ -134,7 +140,7 @@ Render settings:
 - Environment: `NODE_ENV=production`, `HOST=0.0.0.0`, `DATABASE_URL=file:./dev.db`, `GEMINI_MODEL=gemini-3.5-flash-lite`
 - Add `GEMINI_API_KEY` as a server-side environment secret in the hosting dashboard. Never commit `.env`.
 
-Render's free web service has an ephemeral filesystem and sleeps after inactivity. The URL remains shareable, but SQLite memory, connection state and campaigns reset after a restart/spin-down. The startup script restores sample data in that case. For durable memory, attach a paid persistent disk, set `DATABASE_URL=file:/var/data/factori.db` and mount it at `/var/data`, or use a host with a persistent volume. See [Render free-service limits](https://render.com/docs/free) and [persistent disks](https://render.com/docs/disks). No paid resources are provisioned by these local files.
+Render's free web service has an ephemeral filesystem and sleeps after inactivity. The URL remains shareable, but SQLite memory, connection state and campaigns reset after a restart/spin-down. The startup script restores sample data in that case. For durable memory, attach a paid persistent disk, set `DATABASE_URL=file:/var/data/vankaal.db` and mount it at `/var/data`, or use a host with a persistent volume. See [Render free-service limits](https://render.com/docs/free) and [persistent disks](https://render.com/docs/disks). No paid resources are provisioned by these local files.
 
 To deploy manually, upload the source to a GitHub repository, create a Render Web Service from that repository (or apply its Blueprint), enter the settings above and deploy. Share the resulting HTTPS `onrender.com` URL, not localhost. Only upload source files: exclude `.env`, database files, `node_modules`, `dist`, `data`, and artifacts. The provided `.gitignore` and `.dockerignore` cover these paths.
 
@@ -147,3 +153,5 @@ SQLite writes are serialized across parallel customer jobs and connection sync. 
 Approve a campaign, then choose **Send & simulate to sale**. Both fictional participants continue automatically: preference discovery, available size, explicit purchase confirmation and demo receipt. The knowledge base records preferences, size and the last simulated order; campaign analytics count the demo purchase. All sales are fictional and no payment is processed. Gemini generates both sides when configured; offline templates remain available. Existing sent campaigns have **Simulate to sale / resume**. Pause, takeover, consent withdrawal and disconnect stop automation. Progress survives refresh and running jobs resume on server restart; retries deduplicate orders by campaign draft.
 
 The sales flow starts in the background (`POST /api/campaigns/:id/send` with `{ "simulateToSale": true }`, or `POST /api/campaigns/:id/simulate-sale` for sent campaigns). The original no-body send API retains its single-reply behavior. Conversation polling keeps memory and sales progress visible without waiting for a long HTTP request.
+
+# Vankaal-Automation
