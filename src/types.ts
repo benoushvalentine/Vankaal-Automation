@@ -116,6 +116,7 @@ export type Workspace = {
     convertedCustomers: number;
   };
   mode: {
+    storage?: "temporary" | "persistent";
     whatsapp: string;
     ai: string;
     aiStatus?: {

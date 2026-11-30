@@ -15,7 +15,7 @@ const host = process.env.HOST || "127.0.0.1";
 const server = app.listen(port, host, () => {
   void resumeSalesSimulations().catch(console.error);
   console.log(
-    `Factori API${existsSync(dist) ? " + app" : ""}: http://${host}:${port}`,
+    `Vankaal API${existsSync(dist) ? " + app" : ""}: http://${host}:${port}`,
   );
 });
 for (const signal of ["SIGINT", "SIGTERM"] as const)

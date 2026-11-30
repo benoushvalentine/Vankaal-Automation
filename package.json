@@ -1,5 +1,5 @@
 {
-  "name": "factori-commerce-intelligence",
+  "name": "vankaal-ecommerce",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "concurrently -k -n api,web \"tsx watch server/index.ts\" \"vite --host 127.0.0.1\"",
     "build": "tsc --noEmit && vite build",
+    "build:vercel": "npm run build && node scripts/build-vercel.mjs",
     "start": "tsx server/index.ts",
     "start:deploy": "tsx server/bootstrap.ts",
     "db:setup": "node scripts/setup.mjs",
@@ -17,6 +18,7 @@
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
+    "@vercel/functions": "^3.12.0",
     "express": "^5.1.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",

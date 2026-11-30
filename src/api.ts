@@ -13,9 +13,12 @@ export async function api<T>(
           },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const data = await response.json().catch(() => ({
-    error: "The server returned an unexpected response.",
-  }));
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw new Error(
+      `The API returned ${response.status} instead of JSON. Check that the backend is deployed and /api routes reach it.`,
+    );
+  }
+  const data = await response.json();
   if (!response.ok)
     throw new Error(data.error || "Something went wrong. Please try again.");
   return data as T;

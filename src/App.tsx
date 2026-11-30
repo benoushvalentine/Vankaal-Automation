@@ -472,11 +472,11 @@ export default function App() {
           className="brand"
           href="#dashboard"
           onClick={() => nav("dashboard")}
-          aria-label="Factori home"
+          aria-label="Vankaal home"
         >
           <img src="/assets/favicon.svg" alt="" />
           <span>
-            factori<span className="brand-period">.</span>
+            vankaal<span className="brand-period">.</span>
           </span>
         </a>
         <div className="workspace-switch">
@@ -484,8 +484,8 @@ export default function App() {
             <Store size={20} />
           </span>
           <div>
-            <strong>{data?.retailer.name || "The Style Studio"}</strong>
-            <span>Retailer workspace</span>
+            <strong>{data?.retailer.name || "Vankaal E-Commerce"}</strong>
+            <span>vankaal.com · E-Commerce</span>
           </div>
           <ChevronDown size={15} />
         </div>
@@ -539,7 +539,7 @@ export default function App() {
             Reset demo workspace
           </button>
           <div className="sidebar-user">
-            <Avatar name="The Style Studio" small />
+            <Avatar name="Vankaal E-Commerce" small />
             <div>
               <strong>Demo retailer</strong>
               <span>Local workspace</span>
@@ -584,10 +584,19 @@ export default function App() {
                   : "· AI & WhatsApp"}
               </span>
             </span>
-            <Avatar name="The Style Studio" small />
+            <Avatar name="Vankaal E-Commerce" small />
           </div>
         </header>
         <main id="main-content">
+          {data?.mode.storage === "temporary" && (
+            <div className="notice" role="status">
+              <ShieldCheck size={18} />
+              <span>
+                Demo data is temporary on this host. Contacts, conversations and
+                campaigns may reset or differ between server instances.
+              </span>
+            </div>
+          )}
           {data?.mode.ai === "gemini-fallback" && (
             <div className="notice amber" role="status">
               <AlertCircle size={18} />
@@ -741,7 +750,7 @@ export default function App() {
           )}
         </main>
         <footer className="main-footer">
-          <span>Factori Commerce Intelligence</span>
+          <span>Vankaal E-Commerce</span>
           <span>
             <ShieldCheck size={13} />
             Local demo · No real messages are sent
@@ -3154,7 +3163,7 @@ function ChatMessage({
       className={`chat-message ${m.direction} ${m.status === "pending" ? "pending" : ""} ${m.status === "rejected" ? "message-rejected" : ""}`}
     >
       <div className="chat-message-label">
-        {m.direction === "incoming" ? c.nickname : "The Style Studio"}
+        {m.direction === "incoming" ? c.nickname : "Vankaal E-Commerce"}
         {m.status === "pending" && (
           <Badge tone="amber">Awaiting approval</Badge>
         )}

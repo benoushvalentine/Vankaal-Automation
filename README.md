@@ -130,6 +130,18 @@ Existing databases upgrade without resetting data using `node scripts/prisma.mjs
 
 ## Deploy and share an assessment URL
 
+### Vercel demo deployment
+
+`vercel.json` builds the Vite frontend and publishes `api/index.ts` as a Node function. Requests to `/api/*` are rewritten to that function, which runs the Express API. Use the repository root as the Vercel project root, the Vite framework preset, `npm run build:vercel` as the build command, and `dist` as the output directory. Remove any dashboard build-command override that still runs only `npm run build`, then redeploy.
+
+The build creates a fresh database containing fictional fixtures, separate from the developer's database. On cold start, the function copies those fixtures into writable temporary storage. You do not need to configure `DATABASE_URL` on Vercel: this demo entry point selects its own temporary SQLite file. Gemini remains optional; configure `GEMINI_API_KEY` only in the Vercel environment settings. Never put keys in frontend variables.
+
+**Vercel demo data is temporary and specific to a function instance.** Different instances can have different contacts, connection state and campaign activity. Redeploys or new instances can reset the workspace. The UI displays this limitation. This setup is for demonstrating the app; use the persistent-volume backend below or migrate to a hosted database before storing durable customer records. Background simulated sales are registered with Vercel's request lifecycle and remain subject to the function time limit.
+
+After deployment, check `/api/health` for JSON and `/api/workspace` for a workspace with 12 sample contacts and 16 products. A plain-text Vercel `404 NOT_FOUND` means the function/routing configuration was not deployed; HTML from an API URL means it was routed to the frontend instead. Check Vercel function logs for a JSON initialization error. The configured Vercel production URL and Vercel-provided deployment origins are accepted by the API.
+
+### Persistent-volume backend
+
 The repository includes `render.yaml` for a Render Node web service, plus a Dockerfile for other container hosts. `npm run start:deploy` creates the SQLite file, applies migrations, seeds only an empty database, and starts the built frontend and API. Existing databases are not reset on ordinary startup. Set `HOST=0.0.0.0`; the hosting provider supplies `PORT`. Render's `RENDER_EXTERNAL_URL` is automatically accepted as the frontend origin; other hosts can set `PUBLIC_ORIGIN` to their exact HTTPS URL.
 
 Render settings:

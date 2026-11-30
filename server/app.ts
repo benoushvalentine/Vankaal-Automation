@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { connectionService } from "./services/connection.js";
 import { introduction, hasDemoOptIn } from "./services/introduction.js";
 import express from "express";
+import { waitUntil } from "@vercel/functions";
 import {
   salesCustomerTurn,
   salesReceipt,
@@ -25,6 +26,13 @@ app.use("/api", (req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   const origin = req.headers.origin;
   const hostedOrigins = [
+    "https://vankaal.com",
+    "https://www.vankaal.com",
+    "https://vankaal-ecom.vercel.app",
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
     process.env.PUBLIC_ORIGIN,
     process.env.RENDER_EXTERNAL_URL,
     process.env.RAILWAY_PUBLIC_DOMAIN
@@ -147,7 +155,8 @@ app.get("/api/health", (_req, res) =>
   res.json({
     ok: true,
     mode: "local-demo",
-    version: process.env.RENDER_GIT_COMMIT || "local",
+    storage: process.env.VANKAAL_EPHEMERAL_STORAGE ? "temporary" : "persistent",
+    version: process.env.VERCEL_GIT_COMMIT_SHA || process.env.RENDER_GIT_COMMIT || "local",
   }),
 );
 app.get("/api/workspace", async (_req, res) => {
@@ -174,6 +183,7 @@ app.get("/api/workspace", async (_req, res) => {
     products,
     campaigns,
     mode: {
+      storage: process.env.VANKAAL_EPHEMERAL_STORAGE ? "temporary" : "persistent",
       whatsapp: simulatedWhatsApp.mode,
       ai: geminiEnabled()
         ? geminiStatus().lastError
@@ -749,11 +759,13 @@ async function startSalesSimulation(campaignId: string) {
     const job = before.catch(() => {}).then(() => runSalesSimulation(draft.id));
     salesJobs.set(draft.id, job);
     customerSalesJobs.set(draft.customerId, job);
-    void job.finally(() => {
+    const completion = job.finally(() => {
       salesJobs.delete(draft.id);
       if (customerSalesJobs.get(draft.customerId) === job)
         customerSalesJobs.delete(draft.customerId);
     });
+    if (process.env.VERCEL) waitUntil(completion);
+    else void completion;
   }
 }
 export async function resumeSalesSimulations() {

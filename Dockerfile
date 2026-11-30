@@ -10,6 +10,6 @@ COPY public ./public
 COPY server ./server
 COPY index.html tsconfig.json vite.config.ts ./
 RUN npm run build
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=3001 DATABASE_URL=file:/app/data/factori.db
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3001 DATABASE_URL=file:/app/data/vankaal.db
 EXPOSE 3001
 CMD ["npm", "run", "start:deploy"]

@@ -37,7 +37,7 @@ async function request(
 before(async () => {
   // A separate DATABASE_URL is passed by the test command. Never reset the presenter's database.
   assert.ok(
-    process.env.DATABASE_URL?.includes("factori-tests-"),
+    process.env.DATABASE_URL?.includes("vankaal-tests-"),
     "Run through npm test so fixture resets can only touch a temporary database.",
   );
   const files = await db.$queryRaw<
@@ -696,7 +696,7 @@ test("zero-history introductions require permission, learn preferences, and reco
   assert.deepEqual(contact.profile, {});
   assert.deepEqual(contact.messages, []);
   const intro = await request(`/api/customers/${contact.id}/introduction`);
-  assert.match(intro.text, /The Style Studio/);
+  assert.match(intro.text, /Vankaal E-Commerce/);
   assert.match(intro.text, /Would you like/);
   assert.doesNotMatch(intro.text, /https?:|₹/);
   await request(
@@ -996,4 +996,27 @@ test("sales autopilot runs both sides, learns size, records one demo order and c
     409,
   );
   await request("/api/retailer", "PATCH", { paused: false });
+});
+
+test("Vankaal domain requests are allowed and unrelated origins remain blocked", async () => {
+  for (const origin of [
+    "https://vankaal.com",
+    "https://www.vankaal.com",
+    "https://vankaal-ecom.vercel.app",
+  ]) {
+    const response = await fetch(`${base}/api/health`, {
+      headers: { Origin: origin },
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).ok, true);
+  }
+  for (const origin of [
+    "https://vankaal.com.example.org",
+    "https://unrelated.example",
+  ]) {
+    const response = await fetch(`${base}/api/health`, {
+      headers: { Origin: origin },
+    });
+    assert.equal(response.status, 403);
+  }
 });

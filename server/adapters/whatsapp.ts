@@ -41,7 +41,7 @@ export interface WhatsAppAdapter {
 export const simulatedWhatsApp: WhatsAppAdapter = {
   mode: "simulated",
   provider: "demo",
-  deviceName: "The Style Studio · Demo device",
+  deviceName: "Vankaal E-Commerce · Demo device",
   async beginPairing() {},
   async pollPairing(_retailerId, startedAt) {
     const elapsed = Date.now() - startedAt.getTime();

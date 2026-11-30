@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, closeSync, openSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-const directory = mkdtempSync(join(tmpdir(), "factori-tests-"));
+const directory = mkdtempSync(join(tmpdir(), "vankaal-tests-"));
 closeSync(openSync(join(directory, "test.db"), "a"));
 const env = {
   ...process.env,
@@ -21,7 +21,7 @@ try {
     code =
       spawnSync(
         process.execPath,
-        ["--import", "tsx", "--test", "tests/workflow.test.ts"],
+        ["--import", "tsx", "--test", "tests/workflow.test.ts", "tests/vercel.test.ts"],
         { env, stdio: "inherit" },
       ).status ?? 1;
   }

@@ -14,7 +14,7 @@ export async function seed() {
     await tx.product.deleteMany();
     await tx.retailer.deleteMany();
     await tx.retailer.create({
-      data: { id: RETAILER_ID, name: "The Style Studio" },
+      data: { id: RETAILER_ID, name: "Vankaal E-Commerce" },
     });
     const products = [
       [

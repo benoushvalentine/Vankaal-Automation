@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: factori-commerce-intelligence
+    name: vankaal-ecommerce
     runtime: node
     plan: free
     buildCommand: npm ci --include=dev && npm run build
@@ -13,6 +13,8 @@ services:
         value: production
       - key: HOST
         value: 0.0.0.0
+      - key: PUBLIC_ORIGIN
+        value: https://vankaal.com
       - key: DATABASE_URL
         value: file:./dev.db
       - key: GEMINI_MODEL
